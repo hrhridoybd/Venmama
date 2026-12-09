@@ -1,0 +1,303 @@
+{
+  "entities": {
+    "UserSimProfile": {
+      "title": "UserSimProfile",
+      "description": "User profile registered with a Bangladeshi SIM phone number, auto-detected operator, and exclusive role.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string", "description": "Verified Gmail address of the signed-in user (strictly owner + Admin readable)." },
+        "name": { "type": "string" },
+        "simPhone": { "type": "string" },
+        "simOperator": { "type": "string", "enum": ["gp", "robi", "airtel", "banglalink", "teletalk", "other"] },
+        "role": { "type": "string", "enum": ["customer", "mama"] },
+        "area": { "type": "string" },
+        "phoneType": { "type": "string", "enum": ["button_phone", "smartphone"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "simPhone", "simOperator", "role", "area", "phoneType", "createdAt", "updatedAt"]
+    },
+    "DriverVerification": {
+      "title": "DriverVerification",
+      "description": "Strictly isolated Driver KYC document holding NID card number, phone, selfie photo, and NID card photos. Readable ONLY by the owning driver and verified Admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "driverName": { "type": "string" },
+        "simPhone": { "type": "string" },
+        "area": { "type": "string" },
+        "vanType": { "type": "string", "enum": ["battery_van", "pedal_van", "pickup_van", "push_cart"] },
+        "nidNumber": { "type": "string", "description": "Bangladeshi NID number (8-20 digits)." },
+        "profilePhotoBase64": { "type": "string", "description": "Compressed JPEG selfie thumbnail in Base64." },
+        "nidFrontBase64": { "type": "string", "description": "Compressed JPEG NID front photo in Base64." },
+        "nidBackBase64": { "type": "string", "description": "Optional compressed JPEG NID back photo in Base64." },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "adminNote": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "driverName", "simPhone", "area", "vanType",
+        "nidNumber", "profilePhotoBase64", "nidFrontBase64",
+        "status", "submittedAt", "updatedAt"
+      ]
+    },
+    "Mama": {
+      "title": "Mama",
+      "description": "Registered van driver (mama) card visible to customers when available.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "area": { "type": "string" },
+        "location": { "type": "string" },
+        "vanType": { "type": "string", "enum": ["battery_van", "pedal_van", "pickup_van", "push_cart"] },
+        "phoneType": { "type": "string", "enum": ["button_phone", "smartphone"] },
+        "status": { "type": "string", "enum": ["available", "busy", "inactive"] },
+        "registeredByAdmin": { "type": "boolean" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "name", "phone", "area", "location",
+        "vanType", "phoneType", "status", "registeredByAdmin",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Trip": {
+      "title": "Trip",
+      "description": "Customer cargo trip with Admin approval gate, required pickup/drop options, fare bidding, agreed deal amount, and accept flow.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "area": { "type": "string" },
+        "pickupLocation": { "type": "string" },
+        "dropLocation": { "type": "string" },
+        "pickupOption": { "type": "string", "enum": ["ground_gate", "upstairs_carry", "shop_warehouse", "market_road"] },
+        "dropOption": { "type": "string", "enum": ["gate_drop", "upstairs_drop", "shop_drop", "market_drop"] },
+        "pickupLat": { "type": "number" },
+        "pickupLng": { "type": "number" },
+        "cargoType": { "type": "string" },
+        "cargoNote": { "type": "string" },
+        "fareBdt": { "type": "integer" },
+        "agreedFareBdt": { "type": "integer", "description": "Final negotiated deal amount in BDT Taka once assigned." },
+        "fareType": { "type": "string", "enum": ["fixed", "negotiable"] },
+        "status": { "type": "string", "enum": ["pending_approval", "open", "assigned", "completed", "cancelled", "rejected"] },
+        "adminNote": { "type": "string" },
+        "assignedMamaUid": { "type": "string" },
+        "assignedMamaName": { "type": "string" },
+        "assignedMamaPhone": { "type": "string" },
+        "acceptedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "customerName", "customerPhone", "area",
+        "pickupLocation", "dropLocation", "pickupOption", "dropOption",
+        "cargoType", "fareBdt", "fareType", "status",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "TripBid": {
+      "title": "TripBid",
+      "description": "Driver fare bid and customer counter-offer negotiation entry on an approved open trip.",
+      "type": "object",
+      "properties": {
+        "tripId": { "type": "string" },
+        "customerUid": { "type": "string" },
+        "driverUid": { "type": "string" },
+        "driverName": { "type": "string" },
+        "driverPhone": { "type": "string" },
+        "driverArea": { "type": "string" },
+        "vanType": { "type": "string", "enum": ["battery_van", "pedal_van", "pickup_van", "push_cart"] },
+        "offerFareBdt": { "type": "integer" },
+        "counterFareBdt": { "type": "integer" },
+        "note": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "countered", "accepted", "rejected", "withdrawn"] },
+        "lastOfferBy": { "type": "string", "enum": ["driver", "customer"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "tripId", "customerUid", "driverUid", "driverName", "driverPhone",
+        "driverArea", "vanType", "offerFareBdt", "status", "lastOfferBy",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "DriverDeal": {
+      "title": "DriverDeal",
+      "description": "Non-PII agreed deal earnings ledger powering live Daily, Monthly, and Yearly Driver Leaderboards.",
+      "type": "object",
+      "properties": {
+        "tripId": { "type": "string" },
+        "driverUid": { "type": "string" },
+        "driverName": { "type": "string" },
+        "driverArea": { "type": "string" },
+        "customerUid": { "type": "string" },
+        "agreedFareBdt": { "type": "integer" },
+        "originalFareBdt": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "completed", "cancelled"] },
+        "dayKey": { "type": "string", "description": "YYYY-MM-DD local calendar day key." },
+        "monthKey": { "type": "string", "description": "YYYY-MM calendar month key." },
+        "yearKey": { "type": "string", "description": "YYYY calendar year key." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "tripId", "driverUid", "driverName", "driverArea", "customerUid",
+        "agreedFareBdt", "originalFareBdt", "status",
+        "dayKey", "monthKey", "yearKey", "createdAt", "updatedAt"
+      ]
+    },
+    "TripMessage": {
+      "title": "TripMessage",
+      "description": "Private 1-on-1 offline-queued chat message between customer and accepted driver (auditable by Admin).",
+      "type": "object",
+      "properties": {
+        "tripId": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["customer", "mama", "admin"] },
+        "customerUid": { "type": "string" },
+        "mamaUid": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tripId", "senderUid", "senderName", "senderRole", "customerUid", "mamaUid", "text", "createdAt"]
+    },
+    "DirectConversation": {
+      "title": "DirectConversation",
+      "description": "Separate private 1-on-1 conversation between customer and driver (auditable by Admin).",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array", "items": { "type": "string" } },
+        "customerUid": { "type": "string" },
+        "driverUid": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "driverName": { "type": "string" },
+        "driverPhone": { "type": "string" },
+        "topic": { "type": "string" },
+        "lastMessageText": { "type": "string" },
+        "lastSenderName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "participantIds", "customerUid", "driverUid",
+        "customerName", "customerPhone", "driverName", "driverPhone",
+        "topic", "lastMessageText", "lastSenderName", "createdAt", "updatedAt"
+      ]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Offline-queued direct 1-on-1 message inside a conversation without online/offline presence tracking.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["customer", "driver", "mama", "admin"] },
+        "participantIds": { "type": "array", "items": { "type": "string" } },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderUid", "senderName", "senderRole", "participantIds", "text", "createdAt"]
+    },
+    "SupportContact": {
+      "title": "SupportContact",
+      "description": "Admin-managed helpline and service phone number displayed with direct call & SMS icons.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "phone": { "type": "string" },
+        "category": { "type": "string", "enum": ["helpline", "booking", "driver_help", "complaint", "emergency", "office"] },
+        "serviceHours": { "type": "string" },
+        "note": { "type": "string" },
+        "active": { "type": "boolean" },
+        "displayOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "phone", "category", "serviceHours", "active", "displayOrder", "createdAt", "updatedAt"]
+    },
+    "SupportChat": {
+      "title": "SupportChat",
+      "description": "Direct 1-on-1 live support chat room between a user (customer or driver) and the Admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userPhone": { "type": "string" },
+        "userRole": { "type": "string", "enum": ["customer", "mama", "admin"] },
+        "lastMessageText": { "type": "string" },
+        "lastSenderRole": { "type": "string", "enum": ["customer", "mama", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "userPhone", "userRole", "lastMessageText", "lastSenderRole", "createdAt", "updatedAt"]
+    },
+    "SupportChatMessage": {
+      "title": "SupportChatMessage",
+      "description": "Immutable live support chat message between a user and the Admin.",
+      "type": "object",
+      "properties": {
+        "chatUserId": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["customer", "mama", "admin"] },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatUserId", "senderUid", "senderName", "senderRole", "text", "createdAt"]
+    },
+    "AdminLockConfig": {
+      "title": "AdminLockConfig",
+      "description": "Per-admin salted SHA-256 PIN lock configuration.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "pinHash": { "type": "string" },
+        "pinSalt": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "pinHash", "pinSalt", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicit allowlist document marking a delegated admin UID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "grantedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "grantedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": { "$ref": "#/entities/UserSimProfile" } },
+    "/driver_verifications/{uid}": { "schema": { "$ref": "#/entities/DriverVerification" } },
+    "/mamas/{mamaId}": { "schema": { "$ref": "#/entities/Mama" } },
+    "/trips/{tripId}": { "schema": { "$ref": "#/entities/Trip" } },
+    "/trips/{tripId}/bids/{bidId}": { "schema": { "$ref": "#/entities/TripBid" } },
+    "/trips/{tripId}/messages/{messageId}": { "schema": { "$ref": "#/entities/TripMessage" } },
+    "/driver_deals/{tripId}": { "schema": { "$ref": "#/entities/DriverDeal" } },
+    "/conversations/{conversationId}": { "schema": { "$ref": "#/entities/DirectConversation" } },
+    "/conversations/{conversationId}/messages/{messageId}": { "schema": { "$ref": "#/entities/DirectMessage" } },
+    "/support_contacts/{contactId}": { "schema": { "$ref": "#/entities/SupportContact" } },
+    "/support_chats/{userId}": { "schema": { "$ref": "#/entities/SupportChat" } },
+    "/support_chats/{userId}/messages/{messageId}": { "schema": { "$ref": "#/entities/SupportChatMessage" } },
+    "/admin_settings/{uid}": { "schema": { "$ref": "#/entities/AdminLockConfig" } },
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminRecord" } }
+  }
+}

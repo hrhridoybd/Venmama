@@ -1,0 +1,6 @@
+{
+  "name": "VanMama",
+  "description": "VanMama - ভ্যান মামা: বাঙালির ভ্যান, বাঙালির টিপ। কাস্টমার টিপ পোস্ট, ভ্যান মামা রেজিস্ট্রেশন (বাটন ফোন সাপোর্টসহ) এবং অ্যাডমিন প্যানেল।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,388 @@
+<resources>
+    <string name="app_name">VanMama</string>
+    <string name="brand_full_title">VanMama - ভ্যান মামা</string>
+    <string name="brand_bangla">ভ্যান মামা</string>
+    <string name="brand_slogan">বাঙালির ভ্যান, বাঙালির টিপ</string>
+    <string name="brand_hero_subtitle">সিম নাম্বার দিয়ে রেজিস্ট্রেশন করুন — পিকআপ, ড্রপ, ভাড়া ও প্রাইভেট মেসেঞ্জার এক অ্যাপে!</string>
+
+    <!-- Navigation -->
+    <string name="nav_customer">কাস্টমার</string>
+    <string name="nav_mama">ড্রাইভার</string>
+    <string name="nav_messages">মেসেজ</string>
+    <string name="nav_support">সাপোর্ট</string>
+    <string name="nav_admin">অ্যাডমিন</string>
+
+    <!-- Auth & SIM Registration -->
+    <string name="auth_role_title">আপনি কীভাবে প্রবেশ করবেন?</string>
+    <string name="auth_role_customer_title">কাস্টমার</string>
+    <string name="auth_role_customer_sub">জিমেইল ও ফোন • NID লাগবে না</string>
+    <string name="auth_role_driver_title">ড্রাইভার (মামা)</string>
+    <string name="auth_role_driver_sub">কাজের জন্য NID যাচাই প্রয়োজন</string>
+    <string name="auth_sign_in_as_customer">কাস্টমার হিসেবে সাইন ইন (জিমেইল)</string>
+    <string name="auth_sign_in_as_driver">ড্রাইভার হিসেবে সাইন ইন করুন</string>
+    <string name="auth_sign_in_as_admin">অ্যাডমিন Google সাইন-ইন</string>
+    <string name="auth_admin_top_button">অ্যাডমিন লগইন</string>
+    <string name="auth_admin_mode_badge">অ্যাডমিন প্রবেশ</string>
+    <string name="auth_admin_mode_title">অ্যাডমিন প্যানেল লগইন</string>
+    <string name="auth_admin_mode_sub">শুধুমাত্র অনুমোদিত অ্যাডমিন জিমেইল দিয়ে প্রবেশ করুন (টিপ, ড্রাইভার NID অ্যাপ্রুভ ও কাস্টমার তালিকা)।</string>
+    <string name="auth_admin_not_authorized">এই জিমেইলটি অ্যাডমিন হিসেবে অনুমোদিত নয়। অনুগ্রহ করে অ্যাডমিন জিমেইল অথবা নিচ থেকে কাস্টমার/ড্রাইভার হিসেবে সাইন ইন করুন।</string>
+    <string name="auth_sign_in_google">শুরু করুন (Google দিয়ে যাচাই)</string>
+    <string name="auth_signing_in">প্রবেশ করা হচ্ছে…</string>
+    <string name="auth_checking_session">লগইন যাচাই করা হচ্ছে…</string>
+    <string name="auth_privacy_note">কাস্টমাররা শুধু জিমেইল ও সিম নাম্বার দিয়ে ঢুকবেন (NID লাগবে না)। ড্রাইভাররা ভেতরে NID জমা দেবেন।</string>
+    <string name="auth_feature_trip">পিকআপ, ড্রপ ও ভাড়া</string>
+    <string name="auth_feature_button_phone">সিম ও বাটন ফোন</string>
+    <string name="auth_feature_direct_call">সরাসরি মেসেজ ও সাপোর্ট</string>
+    <string name="auth_sign_out">সাইন আউট</string>
+    <string name="auth_account">আমার সিম ও অ্যাকাউন্ট</string>
+    <string name="auth_admin_badge">অ্যাডমিন অ্যাকাউন্ট</string>
+    <string name="auth_config_missing">Google সাইন-ইন কনফিগারেশন পাওয়া যায়নি।</string>
+    <string name="auth_unexpected_credential">অপ্রত্যাশিত লগইন তথ্য পাওয়া গেছে।</string>
+    <string name="auth_failed">সাইন-ইন ব্যর্থ হয়েছে, আবার চেষ্টা করুন।</string>
+
+    <string name="sim_reg_title">সিম নাম্বার দিয়ে রেজিস্ট্রেশন</string>
+    <string name="sim_reg_subtitle">আপনার সচল বাংলাদেশি সিম নাম্বার দিন। এটি দিয়েই টিপ পোস্ট, এক্সেপ্ট, কল ও অফলাইন SMS চলবে।</string>
+    <string name="sim_reg_role_label">আপনি কে হিসেবে ব্যবহার করবেন?</string>
+    <string name="sim_reg_role_customer">কাস্টমার (মাল পাঠাবো)</string>
+    <string name="sim_reg_role_mama">ভ্যান মামা (কাজ করবো)</string>
+    <string name="sim_reg_number_label">আপনার সিম নাম্বার (১১ ডিজিট)</string>
+    <string name="sim_reg_number_hint">যেমন: 01712345678 বা ০১৭১২৩৪৫৬৭৮</string>
+    <string name="sim_reg_save_cta">সিম রেজিস্ট্রেশন সম্পন্ন করুন</string>
+    <string name="sim_reg_edit_cta">সিম তথ্য পরিবর্তন করুন</string>
+    <string name="sim_reg_saved_msg">সিম নাম্বার সফলভাবে রেজিস্টার হয়েছে!</string>
+    <string name="sim_reg_badge_prefix">সিম:</string>
+
+    <!-- Customer Screen -->
+    <string name="customer_tab_find_van">ভ্যান খুঁজুন</string>
+    <string name="customer_tab_post_trip">টিপ পোস্ট</string>
+    <string name="customer_tab_my_trips">আমার টিপ</string>
+    <string name="customer_hero_title">ভ্যান লাগবে? ভাড়া ঠিক করে টিপ পোস্ট করুন</string>
+    <string name="customer_hero_cta">নতুন টিপ পোস্ট করুন</string>
+    <string name="customer_search_hint">এলাকা, স্ট্যান্ড বা মামার নাম খুঁজুন…</string>
+    <string name="customer_available_mamas_title">কাজ খুঁজছেন এমন মামা</string>
+    <string name="customer_empty_mamas_title">এই মুহূর্তে কোনো সক্রিয় মামা নেই</string>
+    <string name="customer_empty_mamas_body">এলাকা ফিল্টার বদলে দেখুন, অথবা নতুন টিপ পোস্ট করুন যাতে মামারা এক্সেপ্ট ও কল করতে পারেন।</string>
+    <string name="customer_post_form_title">নতুন টিপ পোস্ট করুন</string>
+    <string name="customer_post_form_subtitle">লোকেশন, পিকআপ-ড্রপ অপশন, মাল ও কত টাকা ভাড়া তা দিয়ে পোস্ট করুন।</string>
+    <string name="customer_empty_my_trips_title">আপনি এখনো কোনো টিপ পোস্ট করেননি</string>
+    <string name="customer_empty_my_trips_body">বাসা বদল, ফার্নিচার বা বাজারের মাল পাঠাতে উপরে “টিপ পোস্ট” ট্যাবে গিয়ে প্রথম টিপ দিন।</string>
+
+    <!-- GPS & Maps -->
+    <string name="action_get_gps_location">GPS লোকেশন নিন</string>
+    <string name="action_fetching_gps">লোকেশন আনা হচ্ছে…</string>
+    <string name="action_open_map">ম্যাপে দেখুন</string>
+    <string name="gps_attached_badge">GPS লোকেশন যুক্ত</string>
+    <string name="gps_permission_denied">লোকেশন অনুমতি দেওয়া হয়নি। হাতে ঠিকানা লিখতে পারেন।</string>
+    <string name="gps_unavailable">GPS লোকেশন পাওয়া যায়নি। লোকেশন চালু করে আবার চেষ্টা করুন।</string>
+    <string name="gps_captured">GPS লোকেশন সফলভাবে যুক্ত হয়েছে!</string>
+
+    <!-- Form Labels -->
+    <string name="label_your_name">আপনার নাম</string>
+    <string name="label_mama_name">মামার নাম</string>
+    <string name="label_phone">সিম / মোবাইল নাম্বার</string>
+    <string name="label_phone_hint">যেমন: 01712345678 (বাংলা/ইংরেজি সংখ্যা)</string>
+    <string name="label_area">এলাকা / থানা *</string>
+    <string name="label_area_hint">যেমন: মিরপুর ১০, উত্তরা, ধানমন্ডি</string>
+    <string name="label_location">বর্তমান লোকেশন / ভ্যান স্ট্যান্ড *</string>
+    <string name="label_location_hint">যেমন: গোলচত্বর মোড়, বাজার গেট</string>
+    <string name="label_pickup">পিকআপ লোকেশন (কোথা থেকে) *</string>
+    <string name="label_pickup_hint">যেমন: মিরপুর ১০, রোড ৪, বাসা ১২</string>
+    <string name="label_drop">ড্রপ লোকেশন (কোথায় যাবে) *</string>
+    <string name="label_drop_hint">যেমন: ফার্মগেট আনন্দ সিনেমা হলের সামনে</string>
+    <string name="label_pickup_option">পিকআপ অপশন (কীভাবে উঠাবে) *</string>
+    <string name="label_drop_option">ড্রপ অপশন (কোথায় নামাবে) *</string>
+    <string name="label_fare_bdt">কত টাকা ভাড়া? (৳) *</string>
+    <string name="label_fare_hint">যেমন: 350 বা ৩৫০</string>
+    <string name="label_fare_type">ভাড়ার ধরন</string>
+    <string name="label_cargo_type">কি মাল? *</string>
+    <string name="label_cargo_hint">যেমন: আলমারি ও খাট, ৫ বস্তা চাল</string>
+    <string name="label_cargo_note">অতিরিক্ত বিবরণ (ঐচ্ছিক)</string>
+    <string name="label_cargo_note_hint">যেমন: ৩য় তলা থেকে নামাতে হবে, বিকেল ৪টায়</string>
+    <string name="label_mama_note">অতিরিক্ত তথ্য (ঐচ্ছিক)</string>
+    <string name="label_mama_note_hint">যেমন: সকাল ৭টা - রাত ১০টা, বড় ভ্যান</string>
+    <string name="label_van_type">ভ্যানের ধরন</string>
+    <string name="label_phone_type">ফোনের ধরন</string>
+    <string name="label_status">অবস্থা</string>
+    <string name="label_assigned_mama_name">নির্ধারিত মামার নাম (ঐচ্ছিক)</string>
+    <string name="label_assigned_mama_phone">নির্ধারিত মামার নাম্বার (ঐচ্ছিক)</string>
+
+    <!-- Actions -->
+    <string name="action_post_trip">টিপ পোস্ট করুন</string>
+    <string name="action_accept_trip">এক্সেপ্ট করুন</string>
+    <string name="action_release_trip">ছেড়ে দিন</string>
+    <string name="action_open_chat">মেসেজ</string>
+    <string name="action_offline_sms">অফলাইন SMS</string>
+    <string name="action_looking_for_work">আমি কাজ খুঁজছি</string>
+    <string name="action_set_available">কাজ খুঁজছি চালু করুন</string>
+    <string name="action_set_busy">এখন ব্যস্ত আছি</string>
+    <string name="action_call">কল দিন</string>
+    <string name="action_call_customer">কল</string>
+    <string name="action_copy_number">নাম্বার কপি</string>
+    <string name="action_edit">এডিট</string>
+    <string name="action_delete">ডিলিট</string>
+    <string name="action_save">সেভ করুন</string>
+    <string name="action_cancel">বাতিল</string>
+    <string name="action_mark_completed">সম্পন্ন হয়েছে</string>
+    <string name="action_mark_cancelled">টিপ বাতিল</string>
+    <string name="action_all_areas">সব এলাকা</string>
+    <string name="action_add_button_mama">+ বাটন ফোন মামা যোগ</string>
+    <string name="action_add_trip_admin">+ নতুন টিপ</string>
+    <string name="action_send_message">পাঠান</string>
+
+    <!-- Accept Dialog -->
+    <string name="dialog_accept_trip_title">টিপটি এক্সেপ্ট করবেন?</string>
+    <string name="dialog_accept_trip_body">এক্সেপ্ট করলে কাস্টমার আপনার সিম নাম্বার দেখতে পাবেন এবং দুজনের প্রাইভেট মেসেঞ্জার চালু হবে।</string>
+    <string name="msg_trip_accepted">টিপ এক্সেপ্ট হয়েছে! এখন কাস্টমারের সাথে মেসেঞ্জারে কথা বলতে পারবেন।</string>
+    <string name="msg_trip_released">টিপটি আবার খোলা তালিকায় ফেরত পাঠানো হয়েছে।</string>
+
+    <!-- Messenger (Offline-Ready & Zero Presence Tracking) -->
+    <string name="chat_list_title">প্রাইভেট মেসেঞ্জার</string>
+    <string name="chat_tab_all">সব</string>
+    <string name="chat_tab_direct">সরাসরি চ্যাট</string>
+    <string name="chat_tab_trips">টিপ চ্যাট</string>
+    <string name="chat_badge_direct">আলাদা চ্যাট</string>
+    <string name="chat_badge_trip">টিপ চ্যাট</string>
+    <string name="chat_privacy_banner">গোপনীয়তা চালু: অনলাইন বা অফলাইন স্ট্যাটাস কেউ দেখতে পাবে না। নেট না থাকলেও মেসেজ জমা থাকবে ও পরে অটো চলে যাবে!</string>
+    <string name="chat_privacy_chip">স্ট্যাটাস লুকানো</string>
+    <string name="chat_offline_queue_hint">অপেক্ষমাণ (অটো যাবে)</string>
+    <string name="chat_input_hint">মেসেজ লিখুন (অফলাইনেও লেখা যাবে)…</string>
+    <string name="chat_empty_list_title">এখনো কোনো কথোপকথন নেই</string>
+    <string name="chat_empty_list_body">যেকোনো ড্রাইভার বা টিপ কার্ডে “মেসেজ” বাটনে চাপ দিলে অথবা টিপ এক্সেপ্ট করলেই আলাদা প্রাইভেট চ্যাট চালু হয়ে যাবে।</string>
+    <string name="chat_empty_thread_title">কথা বলা শুরু করুন</string>
+    <string name="chat_empty_thread_body">আপনার অনলাইন/অফলাইন অবস্থা সম্পূর্ণ গোপন থাকবে। চাইলে উপরের বাটন থেকে সরাসরি কল বা অফলাইন SMS-ও পাঠাতে পারবেন।</string>
+    <string name="chat_back_cd">পেছনে যান</string>
+    <string name="msg_sms_unavailable">এই ডিভাইসে SMS অ্যাপ খোলা যায়নি।</string>
+    <string name="msg_map_unavailable">এই ডিভাইসে ম্যাপ অ্যাপ খোলা যায়নি।</string>
+
+    <!-- Support / Helpline Service Center (Admin-Managed) -->
+    <string name="support_title">সাপোর্ট ও সার্ভিস সেন্টার</string>
+    <string name="support_hero_title">যেকোনো সহায়তায় কল করুন</string>
+    <string name="support_hero_subtitle">অ্যাডমিন কর্তৃক অনুমোদিত হেল্পলাইন ও সার্ভিস নাম্বার — কল আইকনে চাপ দিলেই সরাসরি কথা বলুন।</string>
+    <string name="support_empty_title">এখনো কোনো সার্ভিস নাম্বার যোগ হয়নি</string>
+    <string name="support_empty_body">অ্যাডমিন এখনো কোনো সাপোর্ট বা হেল্পলাইন নাম্বার যুক্ত করেননি। শীঘ্রই এখানে সার্ভিস নাম্বার দেখা যাবে।</string>
+    <string name="support_empty_admin_body">উপরের বাটনে চাপ দিয়ে আপনার হেল্পলাইন, বুকিং বা অভিযোগ সার্ভিস নাম্বার যুক্ত করুন — সব কাস্টমার ও ড্রাইভার কল আইকনসহ দেখতে পারবে।</string>
+    <string name="support_add_button">+ সার্ভিস নাম্বার যোগ</string>
+    <string name="support_dialog_add_title">নতুন সার্ভিস নাম্বার যোগ করুন</string>
+    <string name="support_dialog_edit_title">সার্ভিস নাম্বার এডিট করুন</string>
+    <string name="support_label_title">সার্ভিসের নাম *</string>
+    <string name="support_hint_title">যেমন: ২৪/৭ হেল্পলাইন, বুকিং সাপোর্ট</string>
+    <string name="support_label_phone">সার্ভিস / সিম নাম্বার *</string>
+    <string name="support_label_category">ক্যাটাগরি</string>
+    <string name="support_label_hours">সার্ভিস সময় *</string>
+    <string name="support_hint_hours">যেমন: ২৪ ঘণ্টা খোলা, সকাল ৮টা - রাত ১০টা</string>
+    <string name="support_label_note">সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)</string>
+    <string name="support_hint_note">যেমন: যেকোনো জরুরি ভ্যান বুকিং বা অভিযোগের জন্য</string>
+    <string name="support_label_active">অ্যাপে সক্রিয় দেখান</string>
+    <string name="support_status_active">চালু</string>
+    <string name="support_status_hidden">লুকানো</string>
+    <string name="support_admin_manage">অ্যাডমিন ম্যানেজ</string>
+    <string name="support_direct_call_now">সরাসরি কল</string>
+    <string name="dialog_delete_support_title">সার্ভিস নাম্বার ডিলিট করবেন?</string>
+    <string name="dialog_delete_support_body">“%1$s” (%2$s) সাপোর্ট তালিকা থেকে স্থায়ীভাবে মুছে ফেলা হবে।</string>
+    <string name="msg_support_added">নতুন সার্ভিস নাম্বার সফলভাবে যুক্ত হয়েছে!</string>
+    <string name="msg_support_updated">সার্ভিস নাম্বার আপডেট হয়েছে।</string>
+    <string name="msg_support_deleted">সার্ভিস নাম্বার ডিলিট করা হয়েছে।</string>
+    <string name="admin_tab_support">সাপোর্ট</string>
+    <string name="admin_stat_support_lines">সার্ভিস লাইন</string>
+    <string name="cd_open_support">সাপোর্ট ও হেল্পলাইন</string>
+
+    <!-- Mama Screen -->
+    <string name="mama_tab_trips">কাজের টিপ</string>
+    <string name="mama_tab_accepted">আমার কাজ</string>
+    <string name="mama_tab_register">মামা প্রোফাইল</string>
+    <string name="mama_button_phone_title">বাটন ফোন থাকলেও চলবে!</string>
+    <string name="mama_button_phone_body">মামার স্মার্টফোন লাগবে না। সিম নাম্বার একবার রেজিস্টার করলেই কাস্টমার সরাসরি কল ও অফলাইন SMS দিতে পারবে।</string>
+    <string name="mama_register_title">মামা রেজিস্ট্রেশন</string>
+    <string name="mama_register_subtitle">নাম, সিম নাম্বার, এলাকা ও লোকেশন দিয়ে “আমি কাজ খুঁজছি” বাটনে চাপ দিন।</string>
+    <string name="mama_open_trips_title">নতুন খোলা টিপ (এক্সেপ্ট করুন)</string>
+    <string name="mama_empty_trips_title">এখনো কোনো খোলা টিপ নেই</string>
+    <string name="mama_empty_trips_body">নতুন কাস্টমার টিপ পোস্ট করলেই ভাড়াসহ এখানে সাথে সাথে দেখা যাবে।</string>
+    <string name="mama_empty_accepted_title">আপনি এখনো কোনো টিপ এক্সেপ্ট করেননি</string>
+    <string name="mama_empty_accepted_body">“কাজের টিপ” ট্যাব থেকে পছন্দমতো টিপ এক্সেপ্ট করলে এখানে থাকবে এবং কাস্টমারের সাথে মেসেজ করা যাবে।</string>
+    <string name="mama_empty_my_profiles_title">আপনার কোনো মামা প্রোফাইল নেই</string>
+    <string name="mama_empty_my_profiles_body">নিচের ফর্মে নিজের বা পরিচিত বাটন-ফোন মামার সিম নাম্বার যুক্ত করুন।</string>
+    <string name="mama_search_trips_hint">এলাকা, মাল বা ঠিকানা খুঁজুন…</string>
+    <string name="badge_button_phone">বাটন ফোন</string>
+    <string name="badge_smartphone">স্মার্টফোন</string>
+    <string name="badge_admin_registered">অ্যাডমিন রেজিস্টার্ড</string>
+
+    <!-- Admin Screen -->
+    <string name="admin_panel_title">অ্যাডমিন প্যানেল</string>
+    <string name="admin_panel_subtitle">কাস্টমার, মামা, টিপ ও সব সিম নাম্বার পরিচালনা করুন</string>
+    <string name="admin_restricted_title">শুধুমাত্র অ্যাডমিনের জন্য সংরক্ষিত</string>
+    <string name="admin_restricted_body">এই প্যানেলটি শুধুমাত্র অনুমোদিত VanMama অ্যাডমিন অ্যাকাউন্ট থেকে দেখা যাবে। আপনার বর্তমান অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।</string>
+    <string name="admin_setup_pin_title">অ্যাডমিন পাসওয়ার্ড সেট করুন</string>
+    <string name="admin_setup_pin_body">নিরাপত্তার জন্য আপনার অ্যাডমিন প্যানেলে ঢোকার একটি পাসওয়ার্ড/পিন (কমপক্ষে ৪ অক্ষর) তৈরি করুন। এটি এনক্রিপ্টেড (SHA-256) অবস্থায় সংরক্ষিত থাকবে।</string>
+    <string name="admin_unlock_title">পাসওয়ার্ড দিয়ে প্রবেশ করুন</string>
+    <string name="admin_unlock_body">সব কাস্টমার, মামা ও সিম নাম্বার দেখতে এবং এডিট/ডিলিট করতে আপনার অ্যাডমিন পাসওয়ার্ড দিন।</string>
+    <string name="admin_pin_label">অ্যাডমিন পাসওয়ার্ড / পিন</string>
+    <string name="admin_pin_confirm_label">পাসওয়ার্ড আবার দিন</string>
+    <string name="admin_pin_set_button">পাসওয়ার্ড সেভ ও প্রবেশ করুন</string>
+    <string name="admin_pin_unlock_button">আনলক করুন</string>
+    <string name="admin_pin_lock_button">লক করুন</string>
+    <string name="admin_pin_change_button">পাসওয়ার্ড বদলান</string>
+    <string name="admin_pin_too_short">পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।</string>
+    <string name="admin_pin_mismatch">দুটি পাসওয়ার্ড মেলেনি।</string>
+    <string name="admin_pin_wrong">ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।</string>
+    <string name="admin_tab_mamas">সব মামা</string>
+    <string name="admin_tab_trips">সব টিপ</string>
+    <string name="admin_tab_numbers">সিম তালিকা</string>
+    <string name="admin_search_hint">নাম, সিম নাম্বার বা এলাকা খুঁজুন…</string>
+    <string name="admin_stat_total_mamas">মোট মামা</string>
+    <string name="admin_stat_active_mamas">সক্রিয় মামা</string>
+    <string name="admin_stat_button_phones">বাটন ফোন</string>
+    <string name="admin_stat_open_trips">খোলা টিপ</string>
+    <string name="admin_stat_total_trips">মোট টিপ</string>
+    <string name="admin_stat_registered_sims">রেজিস্টার্ড সিম</string>
+    <string name="admin_stat_total_fare">মোট ভাড়া (৳)</string>
+    <string name="admin_empty_numbers">কোনো সিম নাম্বার পাওয়া যায়নি।</string>
+    <string name="admin_role_mama">মামা</string>
+    <string name="admin_role_customer">কাস্টমার</string>
+
+    <!-- Dialogs & Feedback -->
+    <string name="dialog_delete_mama_title">মামা প্রোফাইল ডিলিট করবেন?</string>
+    <string name="dialog_delete_mama_body">“%1$s” (%2$s) এর তথ্য স্থায়ীভাবে মুছে ফেলা হবে।</string>
+    <string name="dialog_delete_trip_title">টিপ ডিলিট করবেন?</string>
+    <string name="dialog_delete_trip_body">“%1$s → %2$s” টিপটি স্থায়ীভাবে মুছে ফেলা হবে।</string>
+    <string name="dialog_edit_mama_title">মামার তথ্য এডিট করুন</string>
+    <string name="dialog_add_button_mama_title">বাটন ফোন মামা রেজিস্টার করুন</string>
+    <string name="dialog_edit_trip_title">টিপের তথ্য এডিট করুন</string>
+    <string name="msg_number_copied">নাম্বার কপি হয়েছে: %1$s</string>
+    <string name="msg_dialer_unavailable">এই ডিভাইসে ফোন ডায়ালার খোলা যায়নি।</string>
+    <string name="msg_trip_posted">টিপ সফলভাবে পোস্ট হয়েছে!</string>
+    <string name="msg_trip_updated">টিপ আপডেট হয়েছে।</string>
+    <string name="msg_trip_deleted">টিপ ডিলিট করা হয়েছে।</string>
+    <string name="msg_mama_registered">মামা রেজিস্ট্রেশন সফল হয়েছে — এখন কাস্টমার কল করতে পারবে!</string>
+    <string name="msg_mama_updated">মামার তথ্য আপডেট হয়েছে।</string>
+    <string name="msg_mama_deleted">মামা প্রোফাইল ডিলিট করা হয়েছে।</string>
+    <string name="msg_status_available">স্ট্যাটাস: আমি কাজ খুঁজছি (সক্রিয়)</string>
+    <string name="msg_status_busy">স্ট্যাটাস: এখন ব্যস্ত আছি</string>
+    <string name="msg_pin_saved">অ্যাডমিন পাসওয়ার্ড সংরক্ষিত হয়েছে।</string>
+    <string name="cd_hero_illustration">বাংলাদেশি কার্গো ভ্যানের ছবি</string>
+    <string name="cd_button_phone_illustration">বাটন ফোনে সরাসরি কলের ছবি</string>
+    <string name="cd_account_menu">অ্যাকাউন্ট মেনু</string>
+    <string name="cd_clear_search">সার্চ মুছুন</string>
+    <string name="cd_toggle_password">পাসওয়ার্ড দেখুন বা লুকান</string>
+
+    <!-- Exclusive Role Selection -->
+    <string name="auth_change_role">ভূমিকা বদলান</string>
+    <string name="auth_selected_role_badge">নির্বাচিত ভূমিকা</string>
+    <string name="auth_role_locked_note">প্রবেশের পর শুধু এই ভূমিকার অপশনগুলোই দেখা যাবে।</string>
+    <string name="sim_role_locked_hint">ভূমিকা বদলাতে চাইলে অ্যাকাউন্ট থেকে সাইন আউট করে নতুন করে প্রবেশ করুন।</string>
+
+    <!-- Bidding, Counter-Offer & Video Negotiation -->
+    <string name="action_place_bid">বিড / দাম বলুন</string>
+    <string name="action_view_bids">বিড দেখুন (দামাদামি)</string>
+    <string name="action_counter_offer">পাল্টা দাম দিন</string>
+    <string name="action_accept_bid">ডিল চূড়ান্ত করুন</string>
+    <string name="action_reject_bid">বাতিল</string>
+    <string name="action_withdraw_bid">বিড তুলে নিন</string>
+    <string name="action_video_call">ভিডিও কল</string>
+    <string name="action_send_fare_offer">৳ দাম প্রস্তাব</string>
+    <string name="bid_dialog_title">ভাড়া বিড ও দামাদামি</string>
+    <string name="bid_original_fare_label">কাস্টমারের প্রস্তাবিত ভাড়া</string>
+    <string name="bid_your_offer_label">আপনার বিড ভাড়া (৳) *</string>
+    <string name="bid_counter_label">পাল্টা ভাড়া লিখুন (৳) *</string>
+    <string name="bid_note_label">বার্তা / শর্ত (ঐচ্ছিক)</string>
+    <string name="bid_note_hint">যেমন: আমি ১০ মিনিটে গেটে পৌঁছাবো, লেবারসহ</string>
+    <string name="bid_empty_customer">এখনো কোনো ড্রাইভার বিড করেনি। একটু অপেক্ষা করুন অথবা সরাসরি ড্রাইভারকে মেসেজ দিন।</string>
+    <string name="bid_agreed_badge">চূড়ান্ত ডিল</string>
+    <string name="msg_bid_submitted">আপনার বিড সফলভাবে পাঠানো হয়েছে!</string>
+    <string name="msg_bid_countered">পাল্টা ভাড়া ড্রাইভারের কাছে পাঠানো হয়েছে!</string>
+    <string name="msg_bid_accepted">ডিল চূড়ান্ত হয়েছে! এখন প্রাইভেট মেসেঞ্জারে কথা বলুন।</string>
+    <string name="msg_bid_rejected">বিড বাতিল করা হয়েছে।</string>
+    <string name="msg_bid_withdrawn">আপনার বিড তুলে নেওয়া হয়েছে।</string>
+    <string name="video_dialog_title">ভিডিও কলে দামাদামি করুন</string>
+    <string name="video_dialog_body">সরাসরি মাল দেখে ভাড়া ঠিক করতে নিচের যেকোনো ভিডিও কল মাধ্যম বেছে নিন:</string>
+    <string name="video_option_carrier">ফোন ভিডিও কল (SIM)</string>
+    <string name="video_option_meet">Google Meet ভিডিও রুম</string>
+    <string name="video_option_whatsapp">WhatsApp ভিডিও / কল</string>
+    <string name="msg_video_unavailable">এই ডিভাইসে ভিডিও কল অ্যাপ খোলা যায়নি।</string>
+
+    <!-- Driver NID Card & Photo Verification (KYC) -->
+    <string name="kyc_title">ড্রাইভার ভেরিফিকেশন (NID ও ছবি)</string>
+    <string name="kyc_subtitle">আপনার NID নাম্বার, নিজের ছবি ও NID কার্ডের ছবি সম্পূর্ণ গোপন থাকবে — শুধুমাত্র আপনি ও অ্যাডমিন দেখতে পারবেন।</string>
+    <string name="kyc_nid_label">জাতীয় পরিচয়পত্র (NID) নাম্বার *</string>
+    <string name="kyc_nid_hint">১০, ১৩ বা ১৭ ডিজিটের NID নাম্বার</string>
+    <string name="kyc_selfie_label">নিজের স্পষ্ট ছবি *</string>
+    <string name="kyc_nid_front_label">NID কার্ডের সামনের ছবি *</string>
+    <string name="kyc_nid_back_label">NID কার্ডের পেছনের ছবি (ঐচ্ছিক)</string>
+    <string name="kyc_pick_gallery">গ্যালারি থেকে নিন</string>
+    <string name="kyc_take_camera">ক্যামেরায় তুলুন</string>
+    <string name="kyc_submit_cta">ভেরিফিকেশনের জন্য জমা দিন</string>
+    <string name="kyc_resubmit_cta">তথ্য আবার জমা দিন</string>
+    <string name="kyc_status_pending_title">অ্যাডমিন যাচাইয়ের অপেক্ষায়</string>
+    <string name="kyc_status_pending_body">আপনার NID ও ছবি সুরক্ষিতভাবে জমা হয়েছে। অ্যাডমিন যাচাই করে অনুমোদন দিলেই টিপ এক্সেপ্ট ও বিড চালু হবে।</string>
+    <string name="kyc_status_approved_badge">ভেরিফায়েড ড্রাইভার</string>
+    <string name="kyc_status_suspended_title">অ্যাকাউন্ট সাময়িক বন্ধ</string>
+    <string name="kyc_status_suspended_body">অ্যাডমিন আপনার ড্রাইভার অ্যাকাউন্ট বন্ধ রেখেছেন। চালু করতে লাইভ সাপোর্টে অ্যাডমিনের সাথে কথা বলুন।</string>
+    <string name="kyc_status_rejected_title">ভেরিফিকেশন বাতিল হয়েছে</string>
+    <string name="kyc_status_rejected_body">সঠিক NID নাম্বার ও স্পষ্ট ছবি দিয়ে আবার জমা দিন।</string>
+    <string name="kyc_locked_action_msg">অ্যাডমিন আপনার NID অনুমোদন করলে তবেই টিপ এক্সেপ্ট ও বিড করতে পারবেন।</string>
+    <string name="msg_kyc_submitted">NID ও ছবি জমা হয়েছে! অ্যাডমিন যাচাই করে অ্যাকাউন্ট চালু করবেন।</string>
+    <string name="msg_kyc_updated">ড্রাইভারের অ্যাকাউন্ট স্ট্যাটাস আপডেট হয়েছে।</string>
+    <string name="msg_photo_failed">ছবি পড়া যায়নি। অন্য একটি স্পষ্ট ছবি বাছাই করুন।</string>
+
+    <!-- Driver Earnings & Daily/Monthly/Yearly Leaderboard -->
+    <string name="mama_tab_earnings">আয় ও লিডার</string>
+    <string name="mama_tab_kyc">NID ও প্রোফাইল</string>
+    <string name="earnings_title">আমার আয় ও ডিল হিসাব</string>
+    <string name="earnings_period_daily">আজ (প্রতিদিন)</string>
+    <string name="earnings_period_monthly">এই মাস</string>
+    <string name="earnings_period_yearly">এই বছর</string>
+    <string name="earnings_total_agreed">মোট ডিল আয়</string>
+    <string name="earnings_completed_label">সম্পন্ন আয়</string>
+    <string name="earnings_active_label">চলমান ডিল</string>
+    <string name="leaderboard_title">ড্রাইভার আয় লিডারবোর্ড</string>
+    <string name="leaderboard_empty">এই সময়কালে এখনো কোনো চূড়ান্ত ডিল নেই। টিপ এক্সেপ্ট করলেই আয় ও র‍্যাংক এখানে অটো আপডেট হবে!</string>
+    <string name="leaderboard_daily_reset_note">প্রতিদিন রাত ১২টার পর “আজ” হিসাব নতুন করে শুরু হয় এবং মাসিক ও বার্ষিক আয়ে সব একসাথে জমা থাকে।</string>
+
+    <!-- Live Support Chat (Direct with Admin) -->
+    <string name="live_support_title">লাইভ সাপোর্ট চ্যাট</string>
+    <string name="live_support_subtitle">সরাসরি VanMama অ্যাডমিনের সাথে মেসেজে কথা বলুন — যেকোনো সমস্যা, অভিযোগ বা অ্যাকাউন্ট সহায়তায়।</string>
+    <string name="live_support_cta">অ্যাডমিনের সাথে সরাসরি কথা বলুন</string>
+    <string name="live_support_admin_badge">VanMama অ্যাডমিন</string>
+    <string name="live_support_empty_title">সরাসরি অ্যাডমিনকে লিখুন</string>
+    <string name="live_support_empty_body">আপনার সমস্যা, টিপের তথ্য বা অ্যাকাউন্ট সংক্রান্ত প্রশ্ন লিখুন। নেট না থাকলেও মেসেজ জমা থাকবে ও পরে অটো চলে যাবে।</string>
+
+    <!-- Admin Trip Moderation & Chat Oversight -->
+    <string name="admin_tab_kyc">NID যাচাই</string>
+    <string name="admin_tab_chats">চ্যাট মনিটর</string>
+    <string name="admin_tab_leaderboard">আয় লিডার</string>
+    <string name="admin_stat_pending_trips">অপেক্ষমাণ টিপ</string>
+    <string name="admin_stat_pending_kyc">অপেক্ষমাণ NID</string>
+    <string name="admin_stat_live_support">লাইভ সাপোর্ট</string>
+    <string name="admin_action_approve_trip">অনুমোদন (Accept)</string>
+    <string name="admin_action_reject_trip">বাতিল (Reject)</string>
+    <string name="admin_action_approve_driver">চালু / অনুমোদন</string>
+    <string name="admin_action_suspend_driver">বন্ধ করুন</string>
+    <string name="admin_action_reject_driver">বাতিল</string>
+    <string name="msg_trip_submitted_review">টিপ পোস্ট হয়েছে! অ্যাডমিন অনুমোদন করলেই সব ড্রাইভার দেখতে পাবে।</string>
+    <string name="msg_trip_approved">টিপ অনুমোদিত হয়েছে — এখন ড্রাইভাররা বিড ও এক্সেপ্ট করতে পারবে!</string>
+    <string name="msg_trip_rejected">টিপটি বাতিল করা হয়েছে।</string>
+    <string name="admin_chat_monitor_title">সব কথোপকথন ও লাইভ সাপোর্ট</string>
+    <string name="admin_chat_sub_support">লাইভ সাপোর্ট</string>
+    <string name="admin_chat_sub_direct">সরাসরি চ্যাট</string>
+    <string name="admin_chat_sub_trip">টিপ চ্যাট</string>
+    <string name="admin_pin_secret_hint">নিরাপদ পাসওয়ার্ড দিয়ে অ্যাডমিন প্যানেল আনলক করুন।</string>
+    <string name="customer_no_nid_badge">কাস্টমারদের কোনো NID ভেরিফিকেশন লাগবে না — শুধু জিমেইল ও সিম নাম্বার দিলেই হবে।</string>
+    <string name="driver_nid_next_step_note">সিম রেজিস্ট্রেশনের পর ড্রাইভার স্ক্রিনে গিয়ে আপনার NID ও ছবি জমা দিন (অ্যাডমিন অ্যাপ্রুভ করবেন)।</string>
+    <string name="driver_nid_verified_banner">আপনার NID ভেরিফায়েড • সব টিপে বিড ও এক্সেপ্ট চালু আছে</string>
+    <string name="driver_nid_view_card">NID দেখুন</string>
+    <string name="admin_tab_customers_sims">কাস্টমার ও সিম</string>
+    <string name="admin_stat_customers">কাস্টমার</string>
+    <string name="admin_directory_filter_all">সব</string>
+    <string name="admin_directory_filter_customers">কাস্টমার</string>
+    <string name="admin_directory_filter_drivers">ড্রাইভার (মামা)</string>
+    <string name="admin_directory_privacy_note">শুধুমাত্র অ্যাডমিন দেখতে পারবে — কাস্টমারদের জিমেইল ও ফোন নাম্বার (কোনো NID নেই) এবং ড্রাইভারদের NID স্ট্যাটাস।</string>
+    <string name="admin_kyc_filter_all">সব আবেদন</string>
+    <string name="admin_kyc_filter_pending">অপেক্ষমাণ</string>
+    <string name="admin_kyc_filter_approved">অনুমোদিত</string>
+    <string name="admin_kyc_filter_blocked">বন্ধ / বাতিল</string>
+    <string name="admin_quick_open_nid">NID যাচাই</string>
+    <string name="cd_open_admin">অ্যাডমিন প্যানেল খুলুন</string>
+    <string name="action_copy_email">জিমেইল কপি</string>
+    <string name="msg_email_copied">জিমেইল কপি হয়েছে: %1$s</string>
+    <string name="admin_no_nid_needed_pill">NID নেই</string>
+    <string name="admin_nid_not_submitted_pill">NID জমা হয়নি</string>
+</resources>

@@ -1,0 +1,971 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Zero-Trust Helpers ---
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidPhone(phone) {
+      return phone is string &&
+             phone.size() >= 6 &&
+             phone.size() <= 20 &&
+             phone.matches('^[0-9+\\-\\s]+$');
+    }
+
+    function isValidNid(nid) {
+      return nid is string &&
+             nid.size() >= 8 &&
+             nid.size() <= 20 &&
+             nid.matches('^[0-9]+$');
+    }
+
+    // Pure token check (O(1), safe inside allow list without DB reads)
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+             'email' in request.auth.token &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email == 'hrhridoychaudhary2.0@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    // Full admin check for single-doc get/create/update/delete
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+             (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // Server-side Driver KYC gate: only Admin-approved drivers (or Admin) may accept trips, bid, or list active vans
+    function isApprovedDriver() {
+      return isAdmin() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/driver_verifications/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/driver_verifications/$(request.auth.uid)).data.status == 'approved'
+      );
+    }
+
+    // Single-read helper for Tier 2c counter-offer verification (keeps CEL expression count low)
+    function bidMatchesCounter(bidData, inc) {
+      return bidData.status == 'countered' &&
+             'counterFareBdt' in bidData &&
+             inc.agreedFareBdt == bidData.counterFareBdt &&
+             inc.fareBdt == inc.agreedFareBdt;
+    }
+
+    function matchesCustomerCounterOffer(tripId, inc) {
+      let bidPath = /databases/$(database)/documents/trips/$(tripId)/bids/$(request.auth.uid);
+      return exists(bidPath) && bidMatchesCounter(get(bidPath).data, inc);
+    }
+
+    // --- Entity Validation Blueprints (Anti-Update-Gap) ---
+
+    function isValidUserSimProfile(data) {
+      return data.keys().hasAll([
+               'userId', 'name', 'simPhone', 'simOperator', 'role',
+               'area', 'phoneType', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'email', 'name', 'simPhone', 'simOperator', 'role',
+               'area', 'phoneType', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 60 &&
+             isValidPhone(data.simPhone) &&
+             data.simOperator is string && data.simOperator.size() <= 20 &&
+             data.simOperator in ['gp', 'robi', 'airtel', 'banglalink', 'teletalk', 'other'] &&
+             data.role is string && data.role.size() <= 16 &&
+             data.role in ['customer', 'mama'] &&
+             data.area is string && data.area.size() >= 2 && data.area.size() <= 60 &&
+             data.phoneType is string && data.phoneType.size() <= 24 &&
+             data.phoneType in ['button_phone', 'smartphone'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function matchesOwnAuthEmail(data) {
+      return !('email' in data) ||
+             data.email == '' ||
+             ('email' in request.auth.token && data.email == request.auth.token.email);
+    }
+
+    function isValidDriverVerification(data) {
+      return data.keys().hasAll([
+               'userId', 'driverName', 'simPhone', 'area', 'vanType',
+               'nidNumber', 'profilePhotoBase64', 'nidFrontBase64',
+               'status', 'submittedAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'driverName', 'simPhone', 'area', 'vanType',
+               'nidNumber', 'profilePhotoBase64', 'nidFrontBase64', 'nidBackBase64',
+               'status', 'adminNote', 'submittedAt', 'reviewedAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.driverName is string && data.driverName.size() >= 2 && data.driverName.size() <= 60 &&
+             isValidPhone(data.simPhone) &&
+             data.area is string && data.area.size() >= 2 && data.area.size() <= 60 &&
+             data.vanType is string && data.vanType in ['battery_van', 'pedal_van', 'pickup_van', 'push_cart'] &&
+             isValidNid(data.nidNumber) &&
+             data.profilePhotoBase64 is string && data.profilePhotoBase64.size() >= 16 && data.profilePhotoBase64.size() <= 240000 &&
+             data.nidFrontBase64 is string && data.nidFrontBase64.size() >= 16 && data.nidFrontBase64.size() <= 280000 &&
+             (!('nidBackBase64' in data) || (data.nidBackBase64 is string && data.nidBackBase64.size() <= 280000)) &&
+             data.status is string && data.status in ['pending', 'approved', 'rejected', 'suspended'] &&
+             (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 200)) &&
+             isValidTimestamp(data.submittedAt) &&
+             (!('reviewedAt' in data) || isValidTimestamp(data.reviewedAt)) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMama(data) {
+      return data.keys().hasAll([
+               'userId', 'name', 'phone', 'area', 'location',
+               'vanType', 'phoneType', 'status', 'registeredByAdmin',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'name', 'phone', 'area', 'location',
+               'vanType', 'phoneType', 'status', 'registeredByAdmin',
+               'note', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 60 &&
+             isValidPhone(data.phone) &&
+             data.area is string && data.area.size() >= 2 && data.area.size() <= 60 &&
+             data.location is string && data.location.size() >= 2 && data.location.size() <= 120 &&
+             data.vanType is string && data.vanType.size() <= 24 &&
+             data.vanType in ['battery_van', 'pedal_van', 'pickup_van', 'push_cart'] &&
+             data.phoneType is string && data.phoneType.size() <= 24 &&
+             data.phoneType in ['button_phone', 'smartphone'] &&
+             data.status is string && data.status.size() <= 20 &&
+             data.status in ['available', 'busy', 'inactive'] &&
+             data.registeredByAdmin is bool &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 200)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTrip(data) {
+      return data.keys().hasAll([
+               'userId', 'customerName', 'customerPhone', 'area',
+               'pickupLocation', 'dropLocation', 'cargoType', 'status',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'customerName', 'customerPhone', 'area',
+               'pickupLocation', 'dropLocation', 'pickupOption', 'dropOption',
+               'pickupLat', 'pickupLng',
+               'cargoType', 'cargoNote', 'fareBdt', 'agreedFareBdt', 'fareType',
+               'status', 'adminNote',
+               'assignedMamaUid', 'assignedMamaName', 'assignedMamaPhone',
+               'acceptedAt', 'completedAt',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 60 &&
+             isValidPhone(data.customerPhone) &&
+             data.area is string && data.area.size() >= 2 && data.area.size() <= 60 &&
+             data.pickupLocation is string && data.pickupLocation.size() >= 2 && data.pickupLocation.size() <= 140 &&
+             data.dropLocation is string && data.dropLocation.size() >= 2 && data.dropLocation.size() <= 140 &&
+             (!('pickupOption' in data) || data.pickupOption in ['ground_gate', 'upstairs_carry', 'shop_warehouse', 'market_road']) &&
+             (!('dropOption' in data) || data.dropOption in ['gate_drop', 'upstairs_drop', 'shop_drop', 'market_drop']) &&
+             (!('pickupLat' in data) || ((data.pickupLat is float || data.pickupLat is int) && data.pickupLat >= -90 && data.pickupLat <= 90)) &&
+             (!('pickupLng' in data) || ((data.pickupLng is float || data.pickupLng is int) && data.pickupLng >= -180 && data.pickupLng <= 180)) &&
+             data.cargoType is string && data.cargoType.size() >= 2 && data.cargoType.size() <= 80 &&
+             (!('cargoNote' in data) || (data.cargoNote is string && data.cargoNote.size() <= 240)) &&
+             (!('fareBdt' in data) || (data.fareBdt is int && data.fareBdt >= 20 && data.fareBdt <= 500000)) &&
+             (!('agreedFareBdt' in data) || (data.agreedFareBdt is int && (data.agreedFareBdt == 0 || (data.agreedFareBdt >= 20 && data.agreedFareBdt <= 500000)))) &&
+             (!('fareType' in data) || data.fareType in ['fixed', 'negotiable']) &&
+             data.status in ['pending_approval', 'open', 'assigned', 'completed', 'cancelled', 'rejected'] &&
+             (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 200)) &&
+             (!('assignedMamaUid' in data) || (data.assignedMamaUid is string && data.assignedMamaUid.size() <= 128)) &&
+             (!('assignedMamaName' in data) || (data.assignedMamaName is string && data.assignedMamaName.size() <= 60)) &&
+             (!('assignedMamaPhone' in data) || (data.assignedMamaPhone is string && (data.assignedMamaPhone.size() == 0 || isValidPhone(data.assignedMamaPhone)))) &&
+             (!('acceptedAt' in data) || isValidTimestamp(data.acceptedAt)) &&
+             (!('completedAt' in data) || isValidTimestamp(data.completedAt)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTripBid(data) {
+      return data.keys().hasAll([
+               'tripId', 'customerUid', 'driverUid', 'driverName', 'driverPhone',
+               'driverArea', 'vanType', 'offerFareBdt', 'status', 'lastOfferBy',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'tripId', 'customerUid', 'driverUid', 'driverName', 'driverPhone',
+               'driverArea', 'vanType', 'offerFareBdt', 'counterFareBdt', 'note',
+               'status', 'lastOfferBy', 'createdAt', 'updatedAt'
+             ]) &&
+             data.tripId is string && data.tripId.size() >= 1 && data.tripId.size() <= 128 &&
+             data.customerUid is string && data.customerUid.size() >= 1 && data.customerUid.size() <= 128 &&
+             data.driverUid is string && data.driverUid.size() >= 1 && data.driverUid.size() <= 128 &&
+             data.driverName is string && data.driverName.size() >= 2 && data.driverName.size() <= 60 &&
+             isValidPhone(data.driverPhone) &&
+             data.driverArea is string && data.driverArea.size() >= 1 && data.driverArea.size() <= 60 &&
+             data.vanType is string && data.vanType in ['battery_van', 'pedal_van', 'pickup_van', 'push_cart'] &&
+             data.offerFareBdt is int && data.offerFareBdt >= 20 && data.offerFareBdt <= 500000 &&
+             (!('counterFareBdt' in data) || (data.counterFareBdt is int && data.counterFareBdt >= 20 && data.counterFareBdt <= 500000)) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 200)) &&
+             data.status is string && data.status in ['pending', 'countered', 'accepted', 'rejected', 'withdrawn'] &&
+             data.lastOfferBy is string && data.lastOfferBy in ['driver', 'customer'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDriverDeal(data) {
+      return data.keys().hasAll([
+               'tripId', 'driverUid', 'driverName', 'driverArea', 'customerUid',
+               'agreedFareBdt', 'originalFareBdt', 'status',
+               'dayKey', 'monthKey', 'yearKey', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'tripId', 'driverUid', 'driverName', 'driverArea', 'customerUid',
+               'agreedFareBdt', 'originalFareBdt', 'status',
+               'dayKey', 'monthKey', 'yearKey', 'createdAt', 'updatedAt'
+             ]) &&
+             data.tripId is string && data.tripId.size() >= 1 && data.tripId.size() <= 128 &&
+             data.driverUid is string && data.driverUid.size() >= 1 && data.driverUid.size() <= 128 &&
+             data.driverName is string && data.driverName.size() >= 1 && data.driverName.size() <= 60 &&
+             data.driverArea is string && data.driverArea.size() <= 60 &&
+             data.customerUid is string && data.customerUid.size() >= 1 && data.customerUid.size() <= 128 &&
+             data.agreedFareBdt is int && data.agreedFareBdt >= 20 && data.agreedFareBdt <= 500000 &&
+             data.originalFareBdt is int && data.originalFareBdt >= 20 && data.originalFareBdt <= 500000 &&
+             data.status is string && data.status in ['active', 'completed', 'cancelled'] &&
+             data.dayKey is string && data.dayKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.monthKey is string && data.monthKey.matches('^[0-9]{4}-[0-9]{2}$') &&
+             data.yearKey is string && data.yearKey.matches('^[0-9]{4}$') &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTripMessage(data) {
+      return data.keys().hasAll([
+               'tripId', 'senderUid', 'senderName', 'senderRole',
+               'customerUid', 'mamaUid', 'text', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'tripId', 'senderUid', 'senderName', 'senderRole',
+               'customerUid', 'mamaUid', 'text', 'createdAt'
+             ]) &&
+             data.tripId is string && data.tripId.size() >= 1 && data.tripId.size() <= 128 &&
+             data.senderUid is string && data.senderUid.size() >= 1 && data.senderUid.size() <= 128 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60 &&
+             data.senderRole is string && data.senderRole.size() <= 16 &&
+             data.senderRole in ['customer', 'mama', 'admin'] &&
+             data.customerUid is string && data.customerUid.size() >= 1 && data.customerUid.size() <= 128 &&
+             data.mamaUid is string && data.mamaUid.size() >= 1 && data.mamaUid.size() <= 128 &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll([
+               'participantIds', 'customerUid', 'driverUid',
+               'customerName', 'customerPhone', 'driverName', 'driverPhone',
+               'topic', 'lastMessageText', 'lastSenderName',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'participantIds', 'customerUid', 'driverUid',
+               'customerName', 'customerPhone', 'driverName', 'driverPhone',
+               'topic', 'lastMessageText', 'lastSenderName',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.customerUid is string && data.customerUid.size() >= 1 && data.customerUid.size() <= 128 &&
+             data.driverUid is string && data.driverUid.size() >= 1 && data.driverUid.size() <= 128 &&
+             data.participantIds is list &&
+             data.customerUid in data.participantIds &&
+             data.driverUid in data.participantIds &&
+             ((data.customerUid == data.driverUid && data.participantIds.size() == 1) ||
+              (data.customerUid != data.driverUid && data.participantIds.size() == 2)) &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 60 &&
+             data.customerPhone is string && (data.customerPhone.size() == 0 || isValidPhone(data.customerPhone)) &&
+             data.driverName is string && data.driverName.size() >= 1 && data.driverName.size() <= 60 &&
+             data.driverPhone is string && (data.driverPhone.size() == 0 || isValidPhone(data.driverPhone)) &&
+             data.topic is string && data.topic.size() <= 100 &&
+             data.lastMessageText is string && data.lastMessageText.size() <= 500 &&
+             data.lastSenderName is string && data.lastSenderName.size() <= 60 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDirectMessage(data) {
+      return data.keys().hasAll([
+               'conversationId', 'senderUid', 'senderName', 'senderRole',
+               'participantIds', 'text', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'conversationId', 'senderUid', 'senderName', 'senderRole',
+               'participantIds', 'text', 'createdAt'
+             ]) &&
+             data.conversationId is string && data.conversationId.size() >= 1 && data.conversationId.size() <= 128 &&
+             data.senderUid is string && data.senderUid.size() >= 1 && data.senderUid.size() <= 128 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60 &&
+             data.senderRole is string && data.senderRole.size() <= 16 &&
+             data.senderRole in ['customer', 'driver', 'mama', 'admin'] &&
+             data.participantIds is list &&
+             data.participantIds.size() >= 1 && data.participantIds.size() <= 2 &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidSupportContact(data) {
+      return data.keys().hasAll([
+               'userId', 'title', 'phone', 'category', 'serviceHours',
+               'active', 'displayOrder', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'title', 'phone', 'category', 'serviceHours',
+               'note', 'active', 'displayOrder', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 60 &&
+             isValidPhone(data.phone) &&
+             data.category is string && data.category.size() <= 24 &&
+             data.category in ['helpline', 'booking', 'driver_help', 'complaint', 'emergency', 'office'] &&
+             data.serviceHours is string && data.serviceHours.size() >= 2 && data.serviceHours.size() <= 60 &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 200)) &&
+             data.active is bool &&
+             data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 1000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSupportChat(data) {
+      return data.keys().hasAll([
+               'userId', 'userName', 'userPhone', 'userRole',
+               'lastMessageText', 'lastSenderRole', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'userName', 'userPhone', 'userRole',
+               'lastMessageText', 'lastSenderRole', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 60 &&
+             data.userPhone is string && (data.userPhone.size() == 0 || isValidPhone(data.userPhone)) &&
+             data.userRole is string && data.userRole in ['customer', 'mama', 'admin'] &&
+             data.lastMessageText is string && data.lastMessageText.size() <= 500 &&
+             data.lastSenderRole is string && data.lastSenderRole in ['customer', 'mama', 'admin'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSupportChatMessage(data) {
+      return data.keys().hasAll([
+               'chatUserId', 'senderUid', 'senderName', 'senderRole', 'text', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'chatUserId', 'senderUid', 'senderName', 'senderRole', 'text', 'createdAt'
+             ]) &&
+             data.chatUserId is string && data.chatUserId.size() >= 1 && data.chatUserId.size() <= 128 &&
+             data.senderUid is string && data.senderUid.size() >= 1 && data.senderUid.size() <= 128 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60 &&
+             data.senderRole is string && data.senderRole in ['customer', 'mama', 'admin'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAdminLock(data) {
+      return data.keys().hasAll(['userId', 'pinHash', 'pinSalt', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'pinHash', 'pinSalt', 'createdAt', 'updatedAt']) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.pinHash is string && data.pinHash.size() == 64 && data.pinHash.matches('^[a-f0-9]{64}$') &&
+             data.pinSalt is string && data.pinSalt.size() == 32 && data.pinSalt.matches('^[a-f0-9]{32}$') &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['userId', 'grantedBy', 'createdAt']) &&
+             data.keys().hasOnly(['userId', 'grantedBy', 'createdAt']) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.grantedBy is string && data.grantedBy.size() >= 1 && data.grantedBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // --- /users/{uid} (SIM Number Registration Profile — strictly isolated PII) ---
+    match /users/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isSignedIn() &&
+                       isValidId(uid) &&
+                       request.auth.uid == uid &&
+                       isValidUserSimProfile(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       matchesOwnAuthEmail(incoming());
+      allow update: if isSignedIn() &&
+                       isValidId(uid) &&
+                       isValidUserSimProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (request.auth.uid == uid &&
+                          matchesOwnAuthEmail(incoming()) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'email', 'name', 'simPhone', 'simOperator', 'role', 'area', 'phoneType', 'updatedAt'
+                          ])) ||
+                         (isAdmin() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'name', 'simPhone', 'simOperator', 'role', 'area', 'phoneType', 'updatedAt'
+                          ]))
+                       );
+      allow delete: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+    }
+
+    // --- /driver_verifications/{uid} (Driver NID Card & Photo KYC — STRICTLY Owner + Admin ONLY) ---
+    match /driver_verifications/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isBootstrappedAdmin();
+
+      // Driver submits their own NID + photos; CANNOT self-approve
+      allow create: if isSignedIn() &&
+                       isValidId(uid) &&
+                       request.auth.uid == uid &&
+                       isValidDriverVerification(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'pending' &&
+                       !('reviewedAt' in incoming()) &&
+                       (!('adminNote' in incoming()) || incoming().adminNote == '');
+
+      allow update: if isSignedIn() &&
+                       isValidId(uid) &&
+                       isValidDriverVerification(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().submittedAt == existing().submittedAt &&
+                       (
+                         // Admin can approve, reject, suspend, or reactivate anytime
+                         (isAdmin() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'status', 'adminNote', 'reviewedAt', 'updatedAt'
+                          ])) ||
+                         // Owner can re-submit NID docs ONLY while pending or rejected (NEVER from suspended/approved!)
+                         (request.auth.uid == uid &&
+                          existing().status in ['pending', 'rejected'] &&
+                          incoming().status == 'pending' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'driverName', 'simPhone', 'area', 'vanType',
+                            'nidNumber', 'profilePhotoBase64', 'nidFrontBase64', 'nidBackBase64',
+                            'status', 'updatedAt'
+                          ]))
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(uid) &&
+                       (isAdmin() || (request.auth.uid == uid && existing().status == 'pending'));
+    }
+
+    // --- /mamas/{mamaId} ---
+    match /mamas/{mamaId} {
+      allow get: if isSignedIn() &&
+                    isValidId(mamaId) &&
+                    (existing().userId == request.auth.uid ||
+                     existing().status == 'available' ||
+                     isAdmin());
+
+      allow list: if isSignedIn() &&
+                     (existing().userId == request.auth.uid ||
+                      existing().status == 'available' ||
+                      isBootstrappedAdmin());
+
+      // Only Admin-approved drivers (or Admin registering button-phone mamas) may publish a driver card
+      allow create: if isSignedIn() &&
+                       isValidId(mamaId) &&
+                       isValidMama(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       isApprovedDriver() &&
+                       (incoming().registeredByAdmin == false || isAdmin());
+
+      allow update: if isSignedIn() &&
+                       isValidId(mamaId) &&
+                       isValidMama(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (isAdmin() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'name', 'phone', 'area', 'location',
+                            'vanType', 'phoneType', 'status', 'note',
+                            'registeredByAdmin', 'updatedAt'
+                          ])) ||
+                         (existing().userId == request.auth.uid &&
+                          isApprovedDriver() &&
+                          incoming().registeredByAdmin == existing().registeredByAdmin &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'name', 'phone', 'area', 'location',
+                            'vanType', 'phoneType', 'status', 'note', 'updatedAt'
+                          ])) ||
+                         (existing().userId == request.auth.uid &&
+                          isApprovedDriver() &&
+                          incoming().registeredByAdmin == existing().registeredByAdmin &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'status', 'updatedAt'
+                          ]))
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(mamaId) &&
+                       (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // --- /trips/{tripId} ---
+    match /trips/{tripId} {
+      allow get: if isSignedIn() &&
+                    isValidId(tripId) &&
+                    (existing().userId == request.auth.uid ||
+                     existing().status == 'open' ||
+                     ('assignedMamaUid' in existing() && existing().assignedMamaUid == request.auth.uid) ||
+                     isAdmin());
+
+      allow list: if isSignedIn() &&
+                     (existing().userId == request.auth.uid ||
+                      existing().status == 'open' ||
+                      existing().assignedMamaUid == request.auth.uid ||
+                      isBootstrappedAdmin());
+
+      // Customer posts start in 'pending_approval' for Admin review; Admin may create directly as 'open'
+      allow create: if isSignedIn() &&
+                       isValidId(tripId) &&
+                       isValidTrip(incoming()) &&
+                       incoming().keys().hasAll(['pickupOption', 'dropOption', 'fareBdt', 'fareType']) &&
+                       incoming().userId == request.auth.uid &&
+                       (incoming().status == 'pending_approval' || (isAdmin() && incoming().status == 'open'));
+
+      function isAssignFields(changed, inc) {
+        return changed.hasOnly([
+                 'status', 'assignedMamaUid', 'assignedMamaName', 'assignedMamaPhone',
+                 'fareBdt', 'agreedFareBdt', 'acceptedAt', 'updatedAt'
+               ]) &&
+               inc.assignedMamaName is string && inc.assignedMamaName.size() >= 2 &&
+               isValidPhone(inc.assignedMamaPhone);
+      }
+
+      function canCustomerUpdateTrip(inc, ext, changed) {
+        return ext.status in ['pending_approval', 'open', 'assigned'] && (
+          inc.status == 'cancelled'
+            ? changed.hasOnly(['status', 'updatedAt'])
+            : (ext.status == 'assigned' && inc.status == 'completed'
+                ? changed.hasOnly(['status', 'completedAt', 'updatedAt'])
+                : (ext.status == 'open' && inc.status == 'assigned'
+                    ? (isAssignFields(changed, inc) &&
+                       inc.assignedMamaUid is string && inc.assignedMamaUid.size() >= 1 &&
+                       inc.agreedFareBdt is int && inc.agreedFareBdt >= 20)
+                    : (ext.status in ['pending_approval', 'open'] &&
+                       inc.status == ext.status &&
+                       !changed.hasAny([
+                         'userId', 'createdAt', 'status', 'adminNote', 'agreedFareBdt',
+                         'assignedMamaUid', 'assignedMamaName', 'assignedMamaPhone',
+                         'acceptedAt', 'completedAt'
+                       ]))))
+        );
+      }
+
+      function canDriverUpdateTrip(tripId, inc, ext, changed, uid) {
+        return ext.status == 'assigned'
+          ? ('assignedMamaUid' in ext && ext.assignedMamaUid == uid && (
+              inc.status == 'completed'
+                ? (inc.assignedMamaUid == ext.assignedMamaUid && changed.hasOnly(['status', 'completedAt', 'updatedAt']))
+                : (inc.status == 'open' &&
+                   changed.hasOnly([
+                     'status', 'assignedMamaUid', 'assignedMamaName', 'assignedMamaPhone',
+                     'agreedFareBdt', 'updatedAt'
+                   ]) &&
+                   inc.assignedMamaUid == '' && inc.assignedMamaName == '' && inc.assignedMamaPhone == '' &&
+                   (!('agreedFareBdt' in inc) || inc.agreedFareBdt == 0))
+            ))
+          : (ext.status == 'open' &&
+             inc.status == 'assigned' &&
+             inc.assignedMamaUid == uid &&
+             isAssignFields(changed, inc) &&
+             ((inc.fareBdt == ext.fareBdt &&
+               (!('agreedFareBdt' in inc) || inc.agreedFareBdt == ext.fareBdt)) ||
+              matchesCustomerCounterOffer(tripId, inc)) &&
+             isApprovedDriver());
+      }
+
+      function canUpdateTrip(tripId, inc, ext) {
+        let changed = inc.diff(ext).affectedKeys();
+        let uid = request.auth.uid;
+        return (ext.userId == uid && canCustomerUpdateTrip(inc, ext, changed)) ||
+               canDriverUpdateTrip(tripId, inc, ext, changed, uid) ||
+               (isAdmin() && !changed.hasAny(['userId', 'createdAt']));
+      }
+
+      allow update: if isSignedIn() &&
+                       isValidId(tripId) &&
+                       request.resource.data.userId == resource.data.userId &&
+                       request.resource.data.createdAt == resource.data.createdAt &&
+                       canUpdateTrip(tripId, request.resource.data, resource.data) &&
+                       isValidTrip(request.resource.data);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(tripId) &&
+                       (existing().userId == request.auth.uid || isAdmin());
+
+      // --- /trips/{tripId}/bids/{bidId} (Fare Bidding & Counter-Offer Negotiation) ---
+      match /bids/{bidId} {
+        allow get: if isSignedIn() &&
+                      isValidId(tripId) &&
+                      isValidId(bidId) &&
+                      (existing().driverUid == request.auth.uid ||
+                       existing().customerUid == request.auth.uid ||
+                       isAdmin());
+
+        allow list: if isSignedIn() &&
+                       (existing().driverUid == request.auth.uid ||
+                        existing().customerUid == request.auth.uid ||
+                        isBootstrappedAdmin());
+
+        allow create: if isSignedIn() &&
+                         isValidId(tripId) &&
+                         isValidId(bidId) &&
+                         bidId == request.auth.uid &&
+                         isApprovedDriver() &&
+                         isValidTripBid(incoming()) &&
+                         incoming().tripId == tripId &&
+                         incoming().driverUid == request.auth.uid &&
+                         incoming().status == 'pending' &&
+                         incoming().lastOfferBy == 'driver' &&
+                         !('counterFareBdt' in incoming()) &&
+                         exists(/databases/$(database)/documents/trips/$(tripId)) &&
+                         get(/databases/$(database)/documents/trips/$(tripId)).data.status == 'open' &&
+                         get(/databases/$(database)/documents/trips/$(tripId)).data.userId == incoming().customerUid;
+
+        allow update: if isSignedIn() &&
+                         isValidId(tripId) &&
+                         isValidId(bidId) &&
+                         isValidTripBid(incoming()) &&
+                         incoming().tripId == existing().tripId &&
+                         incoming().customerUid == existing().customerUid &&
+                         incoming().driverUid == existing().driverUid &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           isAdmin() ||
+                           // Driver updates their offer, withdraws, or accepts customer's counter-offer
+                           (existing().driverUid == request.auth.uid &&
+                            isApprovedDriver() &&
+                            (
+                              (incoming().status == 'pending' &&
+                               incoming().lastOfferBy == 'driver' &&
+                               incoming().diff(existing()).affectedKeys().hasOnly([
+                                 'driverName', 'driverPhone', 'driverArea', 'vanType',
+                                 'offerFareBdt', 'note', 'status', 'lastOfferBy', 'updatedAt'
+                               ])) ||
+                              (incoming().status == 'withdrawn' &&
+                               incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                              (existing().status == 'countered' &&
+                               incoming().status == 'accepted' &&
+                               incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+                            )) ||
+                           // Customer sends counter-offer, accepts driver's bid, or rejects
+                           (existing().customerUid == request.auth.uid &&
+                            (
+                              (incoming().status == 'countered' &&
+                               incoming().lastOfferBy == 'customer' &&
+                               'counterFareBdt' in incoming() &&
+                               incoming().diff(existing()).affectedKeys().hasOnly([
+                                 'counterFareBdt', 'note', 'status', 'lastOfferBy', 'updatedAt'
+                               ])) ||
+                              (incoming().status in ['accepted', 'rejected'] &&
+                               incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+                            ))
+                         );
+
+        allow delete: if isSignedIn() &&
+                         isValidId(tripId) &&
+                         isValidId(bidId) &&
+                         (existing().driverUid == request.auth.uid || isAdmin());
+      }
+
+      // --- /trips/{tripId}/messages/{messageId} (Private 1-on-1 Offline-Queued Messenger) ---
+      match /messages/{messageId} {
+        allow get: if isSignedIn() &&
+                      isValidId(tripId) &&
+                      isValidId(messageId) &&
+                      (existing().customerUid == request.auth.uid ||
+                       existing().mamaUid == request.auth.uid ||
+                       isAdmin());
+
+        allow list: if isSignedIn() &&
+                       (existing().customerUid == request.auth.uid ||
+                        existing().mamaUid == request.auth.uid ||
+                        isBootstrappedAdmin());
+
+        allow create: if isSignedIn() &&
+                         isValidId(tripId) &&
+                         isValidId(messageId) &&
+                         isValidTripMessage(incoming()) &&
+                         incoming().tripId == tripId &&
+                         incoming().senderUid == request.auth.uid &&
+                         (incoming().senderRole != 'admin' || isAdmin()) &&
+                         exists(/databases/$(database)/documents/trips/$(tripId)) &&
+                         get(/databases/$(database)/documents/trips/$(tripId)).data.userId == incoming().customerUid &&
+                         'assignedMamaUid' in get(/databases/$(database)/documents/trips/$(tripId)).data &&
+                         get(/databases/$(database)/documents/trips/$(tripId)).data.assignedMamaUid == incoming().mamaUid &&
+                         (request.auth.uid == incoming().customerUid ||
+                          request.auth.uid == incoming().mamaUid ||
+                          isAdmin());
+
+        allow update: if false;
+
+        allow delete: if isSignedIn() &&
+                         isValidId(tripId) &&
+                         isValidId(messageId) &&
+                         (existing().senderUid == request.auth.uid || isAdmin());
+      }
+    }
+
+    // --- /driver_deals/{tripId} (Zero-PII Agreed Deal Ledger for Daily/Monthly/Yearly Leaderboard) ---
+    match /driver_deals/{tripId} {
+      allow get: if isSignedIn() &&
+                    isValidId(tripId) &&
+                    (existing().driverUid == request.auth.uid ||
+                     existing().customerUid == request.auth.uid ||
+                     existing().status in ['active', 'completed'] ||
+                     isAdmin());
+
+      allow list: if isSignedIn() &&
+                     (existing().driverUid == request.auth.uid ||
+                      existing().status in ['active', 'completed'] ||
+                      isBootstrappedAdmin());
+
+      // Verified atomically against the parent trip's post-write assigned driver & agreed fare (no fake inflation!)
+      allow create: if isSignedIn() &&
+                       isValidId(tripId) &&
+                       isValidDriverDeal(incoming()) &&
+                       incoming().tripId == tripId &&
+                       incoming().status == 'active' &&
+                       existsAfter(/databases/$(database)/documents/trips/$(tripId)) &&
+                       getAfter(/databases/$(database)/documents/trips/$(tripId)).data.status == 'assigned' &&
+                       getAfter(/databases/$(database)/documents/trips/$(tripId)).data.assignedMamaUid == incoming().driverUid &&
+                       getAfter(/databases/$(database)/documents/trips/$(tripId)).data.userId == incoming().customerUid &&
+                       getAfter(/databases/$(database)/documents/trips/$(tripId)).data.agreedFareBdt == incoming().agreedFareBdt &&
+                       ((request.auth.uid == incoming().driverUid && isApprovedDriver()) ||
+                        request.auth.uid == incoming().customerUid ||
+                        isAdmin());
+
+      allow update: if isSignedIn() &&
+                       isValidId(tripId) &&
+                       isValidDriverDeal(incoming()) &&
+                       incoming().tripId == existing().tripId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         isAdmin() ||
+                         // Participants can mark completed or cancelled, or re-activate when trip is re-assigned
+                         ((existing().driverUid == request.auth.uid || existing().customerUid == request.auth.uid) &&
+                          incoming().driverUid == existing().driverUid &&
+                          incoming().customerUid == existing().customerUid &&
+                          incoming().agreedFareBdt == existing().agreedFareBdt &&
+                          incoming().originalFareBdt == existing().originalFareBdt &&
+                          incoming().status in ['completed', 'cancelled'] &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                         // Re-assignment overwrite if a released ('cancelled') deal is claimed by a new approved driver
+                         (existing().status == 'cancelled' &&
+                          incoming().status == 'active' &&
+                          existsAfter(/databases/$(database)/documents/trips/$(tripId)) &&
+                          getAfter(/databases/$(database)/documents/trips/$(tripId)).data.status == 'assigned' &&
+                          getAfter(/databases/$(database)/documents/trips/$(tripId)).data.assignedMamaUid == incoming().driverUid &&
+                          getAfter(/databases/$(database)/documents/trips/$(tripId)).data.agreedFareBdt == incoming().agreedFareBdt &&
+                          ((request.auth.uid == incoming().driverUid && isApprovedDriver()) ||
+                           request.auth.uid == incoming().customerUid))
+                       );
+
+      allow delete: if isAdmin() && isValidId(tripId);
+    }
+
+    // --- /conversations/{conversationId} (Separate Direct 1-on-1 Customer <-> Driver Chat; Admin auditable) ---
+    match /conversations/{conversationId} {
+      allow get: if isSignedIn() &&
+                    isValidId(conversationId) &&
+                    (request.auth.uid in existing().participantIds || isAdmin());
+
+      allow list: if isSignedIn() &&
+                     (request.auth.uid in existing().participantIds || isBootstrappedAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(conversationId) &&
+                       isValidConversation(incoming()) &&
+                       request.auth.uid in incoming().participantIds;
+
+      allow update: if isSignedIn() &&
+                       isValidId(conversationId) &&
+                       isValidConversation(incoming()) &&
+                       incoming().participantIds == existing().participantIds &&
+                       incoming().customerUid == existing().customerUid &&
+                       incoming().driverUid == existing().driverUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       (request.auth.uid in existing().participantIds || isAdmin()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'customerName', 'customerPhone', 'driverName', 'driverPhone',
+                         'topic', 'lastMessageText', 'lastSenderName', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(conversationId) &&
+                       (request.auth.uid in existing().participantIds || isAdmin());
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() &&
+                      isValidId(conversationId) &&
+                      isValidId(messageId) &&
+                      (request.auth.uid in existing().participantIds || isAdmin());
+
+        allow list: if isSignedIn() &&
+                       (request.auth.uid in existing().participantIds || isBootstrappedAdmin());
+
+        allow create: if isSignedIn() &&
+                         isValidId(conversationId) &&
+                         isValidId(messageId) &&
+                         isValidDirectMessage(incoming()) &&
+                         incoming().conversationId == conversationId &&
+                         incoming().senderUid == request.auth.uid &&
+                         (incoming().senderRole != 'admin' || isAdmin()) &&
+                         existsAfter(/databases/$(database)/documents/conversations/$(conversationId)) &&
+                         getAfter(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds == incoming().participantIds &&
+                         (request.auth.uid in incoming().participantIds || isAdmin());
+
+        allow update: if false;
+
+        allow delete: if isSignedIn() &&
+                         isValidId(conversationId) &&
+                         isValidId(messageId) &&
+                         (existing().senderUid == request.auth.uid || isAdmin());
+      }
+    }
+
+    // --- /support_contacts/{contactId} (Admin-Managed Helpline & Service Numbers) ---
+    match /support_contacts/{contactId} {
+      allow get: if isSignedIn() &&
+                    isValidId(contactId) &&
+                    (existing().active == true || isAdmin());
+
+      allow list: if isSignedIn() &&
+                     (existing().active == true || isBootstrappedAdmin());
+
+      allow create: if isAdmin() &&
+                       isValidId(contactId) &&
+                       isValidSupportContact(incoming()) &&
+                       incoming().userId == request.auth.uid;
+
+      allow update: if isAdmin() &&
+                       isValidId(contactId) &&
+                       isValidSupportContact(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'phone', 'category', 'serviceHours',
+                         'note', 'active', 'displayOrder', 'updatedAt'
+                       ]);
+
+      allow delete: if isAdmin() && isValidId(contactId);
+    }
+
+    // --- /support_chats/{userId} (Live 1-on-1 Support Chat Directly With Admin) ---
+    match /support_chats/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isBootstrappedAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidSupportChat(incoming()) &&
+                       incoming().userId == userId &&
+                       (request.auth.uid == userId || isAdmin()) &&
+                       (incoming().lastSenderRole != 'admin' || isAdmin());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidSupportChat(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (request.auth.uid == userId || isAdmin()) &&
+                       (incoming().lastSenderRole != 'admin' || isAdmin()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'userName', 'userPhone', 'userRole',
+                         'lastMessageText', 'lastSenderRole', 'updatedAt'
+                       ]);
+
+      allow delete: if isAdmin() && isValidId(userId);
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() &&
+                      isValidId(userId) &&
+                      isValidId(messageId) &&
+                      (existing().chatUserId == request.auth.uid || isAdmin());
+
+        allow list: if isSignedIn() &&
+                       (existing().chatUserId == request.auth.uid || isBootstrappedAdmin());
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(messageId) &&
+                         isValidSupportChatMessage(incoming()) &&
+                         incoming().chatUserId == userId &&
+                         incoming().senderUid == request.auth.uid &&
+                         (request.auth.uid == userId || isAdmin()) &&
+                         (incoming().senderRole != 'admin' || isAdmin()) &&
+                         existsAfter(/databases/$(database)/documents/support_chats/$(userId));
+
+        allow update: if false;
+
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(messageId);
+      }
+    }
+
+    // --- /admin_settings/{uid} ---
+    match /admin_settings/{uid} {
+      allow get: if isBootstrappedAdmin() && isValidId(uid) && request.auth.uid == uid;
+      allow list: if false;
+      allow create: if isBootstrappedAdmin() &&
+                       isValidId(uid) &&
+                       request.auth.uid == uid &&
+                       isValidAdminLock(incoming()) &&
+                       incoming().userId == request.auth.uid;
+      allow update: if isBootstrappedAdmin() &&
+                       isValidId(uid) &&
+                       request.auth.uid == uid &&
+                       isValidAdminLock(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'pinHash', 'pinSalt', 'updatedAt'
+                       ]);
+      allow delete: if isBootstrappedAdmin() && isValidId(uid) && request.auth.uid == uid;
+    }
+
+    // --- /admins/{uid} ---
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isBootstrappedAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isBootstrappedAdmin() &&
+                       isValidId(uid) &&
+                       isValidAdminRecord(incoming()) &&
+                       incoming().userId == uid &&
+                       incoming().grantedBy == request.auth.uid;
+      allow update: if false;
+      allow delete: if isBootstrappedAdmin() && isValidId(uid);
+    }
+  }
+}
